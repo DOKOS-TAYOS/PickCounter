@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: If you use this software, please cite it using these metadata.
+title: Pick Counter
+type: software
+authors:
+  - family-names: Mata Ali
+    given-names: Alejandro
+license: MIT
+version: 1.0.0
+date-released: "2026-03-09"
+repository-code: https://github.com/DOKOS-TAYOS/PickCounter
+url: https://pick-counter.streamlit.app/
+abstract: >-
+  Small Python project to count guitar picks in a selected image,
+  classify them by approximate color, and export the result as JSON.
+  Includes a CLI and a Streamlit web app.
+keywords:
+  - computer-vision
+  - opencv
+  - streamlit
+  - guitar-picks
+  - image-processing

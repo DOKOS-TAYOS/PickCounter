@@ -19,7 +19,9 @@ Small Python project to count guitar picks in a selected image and export the re
 - `install.bat` / `install.sh`: full installation (clone, check deps, setup)
 - `setup.bat` / `setup.sh`: environment setup (venv, dependencies)
 - `run.bat` / `run.sh`: run the application
+- `LICENSE`: MIT license for this project
 - `THIRD_PARTY_LICENSES.md`: dependency license summary
+- `CITATION.cff`: citation metadata for scholarly use
 
 ## Installation
 
@@ -150,3 +152,12 @@ Recommended GitHub repository security settings:
 - Keep the dependency graph enabled.
 - Keep secret scanning enabled.
 - Keep code scanning enabled so CodeQL results appear in the Security tab.
+
+## License
+
+This project is released under the [MIT License](LICENSE).
+
+Runtime dependency licenses for the pinned packages in `requirements.txt` /
+`pyproject.toml` are summarized in [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
+
+If you use this software in scholarly work, see [CITATION.cff](CITATION.cff).
