@@ -2,13 +2,7 @@ name: CI
 
 on:
   push:
-    paths-ignore:
-      - "**/*.md"
-      - "docs/**"
   pull_request:
-    paths-ignore:
-      - "**/*.md"
-      - "docs/**"
 
 permissions:
   contents: read
@@ -64,3 +58,41 @@ jobs:
 
       - name: Dependency review
         uses: actions/dependency-review-action@v5
+
+  required-pr-ci:
+    name: ${{ github.event_name == 'pull_request' && 'required-pr-ci' || 'push-ci-summary' }}
+    if: ${{ always() }}
+    needs:
+      - lint-and-smoke
+      - dependency-review
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Validate required jobs
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          LINT_AND_SMOKE_RESULT: ${{ needs['lint-and-smoke'].result }}
+          DEPENDENCY_REVIEW_RESULT: ${{ needs['dependency-review'].result }}
+        run: |
+          set -euo pipefail
+
+          if [[ "${LINT_AND_SMOKE_RESULT}" != "success" ]]; then
+            echo "Required job lint-and-smoke finished with '${LINT_AND_SMOKE_RESULT}', expected success."
+            exit 1
+          fi
+
+          if [[ "${EVENT_NAME}" == "pull_request" ]]; then
+            if [[ "${DEPENDENCY_REVIEW_RESULT}" != "success" ]]; then
+              echo "Required job dependency-review finished with '${DEPENDENCY_REVIEW_RESULT}', expected success."
+              exit 1
+            fi
+          else
+            if [[ "${DEPENDENCY_REVIEW_RESULT}" != "success" && "${DEPENDENCY_REVIEW_RESULT}" != "skipped" ]]; then
+              echo "Required job dependency-review finished with '${DEPENDENCY_REVIEW_RESULT}', expected success or skipped."
+              exit 1
+            fi
+          fi
+
+          echo "All required jobs passed."
