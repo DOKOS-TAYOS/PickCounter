@@ -1,3 +1,7 @@
+> [!IMPORTANT]
+> **Frozen / unmaintained repository.**
+> This project is no longer maintained and is kept online only for its existing Streamlit deployment.
+
 # Pick Counter
 
 Small Python project to count guitar picks in a selected image and export the result as JSON.
