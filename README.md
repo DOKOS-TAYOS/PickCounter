@@ -27,92 +27,63 @@ Small Python project to count guitar picks in a selected image and export the re
 - `THIRD_PARTY_LICENSES.md`: dependency license summary
 - `CITATION.cff`: citation metadata for scholarly use
 
-## Installation
+## Installation and first run
 
-### One-step install (recommended)
+Install Git and Python 3.12. Tkinter is needed for the desktop file dialog.
 
-**Windows** — Download and run `install.bat`. It checks Git and Python (prompts download URLs if missing), clones the repo, and runs setup:
+### Windows PowerShell
 
-```batch
-install.bat
+```powershell
+git clone https://github.com/DOKOS-TAYOS/PickCounter.git
+Set-Location PickCounter
+.\setup.bat
+.\.venv\Scripts\python.exe -m src.pick_counter
 ```
 
-**Linux / macOS** — Download and run `install.sh`. It installs Git and Python if needed, clones the repo, and runs setup:
+The last command opens the image picker. You can also use ` .\run.bat ` from the repository directory. To supply an image, replace the path below with an existing JPG or PNG.
+
+```powershell
+$image = Read-Host "Full path to your image"
+.\.venv\Scripts\python.exe -m src.pick_counter "$image"
+.\.venv\Scripts\python.exe -m streamlit run streamlit_app.py
+```
+
+### Linux or macOS Bash
 
 ```bash
-sh install.sh
-# or: chmod +x install.sh && ./install.sh
+git clone https://github.com/DOKOS-TAYOS/PickCounter.git
+cd PickCounter
+sh setup.sh
+sh run.sh
 ```
 
-### Manual install
-
-If you already have the repo cloned:
-
-1. **Requirements:** Python 3.12, dependencies from [requirements.txt](requirements.txt)
-2. **Setup:**
-   - Windows: `setup.bat`
-   - Linux/macOS: `./setup.sh`
-
-## Usage
-
-**Windows:**
-
-```batch
-run.bat
-run.bat input\example_1.jpg
-```
-
-**Linux / macOS:**
+For a file path or Streamlit, use
 
 ```bash
-./run.sh
-./run.sh input/example_1.jpg
+read -r -p "Full path to your image: " image
+.venv/bin/python -m src.pick_counter "$image"
+.venv/bin/python -m streamlit run streamlit_app.py
 ```
 
-Without arguments, a file picker opens. With a path, that image is processed directly.
+The CLI prints the count and approximate colors. Streamlit prints a local URL; stop its server with Ctrl+C. Setup creates the same `.venv` used by the launchers.
 
-### Streamlit web app
+### Preserve earlier results
 
-**[Try it online](https://pick-counter.streamlit.app/)**
+The CLI writes `output/<image_stem>.json` and overwrites that file if the stem already exists, even when the source image is in a different folder. Before processing another image with the same stem, copy or rename the existing JSON. For example, on PowerShell, replace the example stem with your image stem and choose a new backup name.
 
-To run the web app locally:
+```powershell
+Copy-Item output/my_image.json output/my_image_previous.json -ErrorAction Stop
+```
+
+On Bash
 
 ```bash
-streamlit run streamlit_app.py
+cp -n output/my_image.json output/my_image_previous.json
 ```
 
-To deploy to [Streamlit Community Cloud](https://streamlit.io/cloud), connect your GitHub repo and set `streamlit_app.py` as the main file.
+From Python, after activating the environment, use `from src import counter_picks, counter_picks_from_dialog`. Pass your existing image path to `counter_picks` or call `counter_picks_from_dialog()` to choose a file.
 
-From Python:
-
-```python
-from src import counter_picks, counter_picks_from_dialog
-
-result = counter_picks("input/example_1.jpg")
-print(result)
-
-dialog_result = counter_picks_from_dialog()
-print(dialog_result)
-```
-
-The program prints the total number of picks and the count per approximate color, and writes:
-
-```text
-output/<image_name>.json
-```
-
-Example JSON:
-
-```json
-{
-    "n_picks": 6,
-    "colors": {
-        "white": 3,
-        "orange": 3
-    }
-}
-```
-
+The [hosted web app](https://pick-counter.streamlit.app/) is also linked above.
 ## Detection backend
 
 The project uses the built-in classical vision pipeline only.
